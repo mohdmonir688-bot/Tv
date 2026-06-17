@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advance IT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #111; font-family: sans-serif; }
+        .custom-header { width: 100%; height: 60px; background-color: #1e293b; display: flex; align-items: center; padding: 0 15px; color: #ffffff; border-bottom: 2px solid #3b82f6; z-index: 9999; position: relative; }
+        .custom-logo { height: 42px; width: 42px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+        .app-title h1 { font-size: 18px; font-weight: 700; }
+        .app-title span { font-size: 11px; color: #3b82f6; }
+        .web-container { width: 100%; height: calc(100% - 60px); border: none; background-color: #111; }
+    </style>
+</head>
+<body>
+
+    <div class="custom-header">
+        <div class="custom-logo"><i class="fa-solid fa-tv"></i></div>
+        <div class="app-title">
+            <h1>Advance IT</h1>
+            <span>Live TV Portal</span>
+        </div>
+    </div>
+
+    <iframe id="liveWebsite" class="web-container" src="https://bdixtv24.com/" allowfullscreen></iframe>
+
+    <script>
+        const iframe = document.getElementById('liveWebsite');
+
+        // ১. মেইন উইন্ডো রিডাইরেক্ট হওয়া লক করা
+        window.onbeforeunload = function() {
+            return "Are you sure you want to leave?";
+        };
+
+        iframe.addEventListener('load', function() {
+            try {
+                const iframeWindow = iframe.contentWindow;
+                const iframeDocument = iframe.contentDocument || iframeWindow.document;
+
+                // ২. আইফ্রেমের ভেতরের সব ক্লিক ইভেন্ট হাইজ্যাক করা যাতে রিডাইরেক্ট স্ক্রিপ্ট কাজ না করে
+                iframeWindow.open = function() { return null; };
+                iframeDocument.open = function() { return null; };
+
+                // ৩. অন-ক্লিক রিডাইরেক্ট প্রটেকশন
+                iframeDocument.addEventListener('click', function(e) {
+                    // যদি ক্লিক করা এলিমেন্ট কোনো অ্যাডের লিংক হয়, তবে ইভেন্টটি থামিয়ে দেবে
+                    if(e.target.closest('a')) {
+                        const href = e.target.closest('a').getAttribute('href');
+                        if(href && (href.includes('ad') || href.includes('click') || href.includes('pop'))) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        }
+                    }
+                }, true);
+
+                // ৪. অনবরত অ্যাড রিমুভ করা
+                setInterval(() => {
+                    const adSelectors = ['iframe[src*="google"]', 'div[class*="ad-"]', 'div[id*="ad-"]', '.popup-ad', '.ads', '[class*="popunder"]'];
+                    adSelectors.forEach(selector => {
+                        iframeDocument.querySelectorAll(selector).forEach(ad => ad.remove());
+                    });
+                }, 300);
+
+            } catch (error) {
+                console.log("Protected Mode Running.");
+            }
+        });
+    </script>
+
+</body>
+</html>
+
